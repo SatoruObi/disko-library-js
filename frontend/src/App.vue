@@ -1,13 +1,13 @@
-<script setup> 
-import { useRouter } from 'vue-router'
-
-const router = useRouter()
-</script> 
+<script>
+import './style.css';
+export default {
+  name: 'App',
+};
+</script>
 
 <template>
   <div id="app">
     <!-- Сюда Vue Router будет вставлять нужную страницу -->
-    <RouterView  />  
+    <RouterView />
   </div>
-</template> 
- 
+</template>
