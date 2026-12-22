@@ -46,8 +46,8 @@
 
     .error-message {
       display: block;
-      min-height: 1.2em; /* или высота строки шрифта */
       color: var(--dl-app-cp-red);
+      font-size: calc(var(--dl-aut-input-font-size) - 4pt);
     }
   }
 
