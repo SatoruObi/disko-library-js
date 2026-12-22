@@ -1,0 +1,61 @@
+.auth-window {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-around;
+
+  width: clamp(300px, 50vw, 600px);
+  height: clamp(200px, 50vw, 300px);
+
+  background-color: var(--dl-app-cp-seawave-70);
+
+  border: 5px solid var(--dl-app-cp-blue-70);
+  border-radius: 20px;
+
+  color: var(--dl-app-cp-blue-10);
+
+  & h1 {
+    font-size: var(--dl-app-header-font-size);
+  }
+
+  & input {
+    font-size: var(--dl-aut-input-font-size);
+  }
+
+  & .input-params {
+    display: flex;
+    flex-direction: column;
+    row-gap: 6px;
+
+    & .password-enter {
+      display: flex;
+
+      & button {
+        background-repeat: no-repeat;
+        border: 1px solid black;
+      }
+
+      & button.eye-open {
+        background-image: url('../components/icons/eye-icon.svg');
+      }
+
+      & button.eye-closed {
+        background-image: url('../components/icons/off-eye.svg');
+      }
+    }
+
+    .error-message {
+      display: block;
+      min-height: 1.2em; /* или высота строки шрифта */
+      color: var(--dl-app-cp-red);
+    }
+  }
+
+  button[type='submit'] {
+    background-color: var(--dl-app-cp-dark-red);
+    border-color: var(--dl-app-cp-dark-red);
+    color: var(--dl-app-cp-white);
+    font-size: var(--dl-aut-big-button-font-size);
+    padding: 0px 20px 0px 20px;
+  }
+}

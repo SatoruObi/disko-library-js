@@ -1,0 +1,60 @@
+@font-face {
+  font-family: 'Cormorant Garamond';
+  src:
+    local('Cormorant Garamond'),
+    url(../public/fonts/CormorantGaramond-Regular.ttf);
+}
+
+:root {
+  --dl-app-font-family: 'Cormorant Garamond';
+  --dl-app-header-font-size: clamp(16px, 3vw, 48px);
+  --dl-aut-input-font-size: clamp(15px, 2vw, 25px);
+  --dl-aut-big-button-font-size: clamp(15px, 2vw, 30px);
+}
+
+:root {
+  --dl-app-cp-blue-10-op-45: #cbdff473;
+  --dl-app-cp-blue-10-op-75: #2a5079bf;
+  --dl-app-cp-blue-10: #cbdff4;
+  --dl-app-cp-blue-20: #93c4f5;
+  --dl-app-cp-blue-30: #7cbaf9;
+  --dl-app-cp-blue-50: #50a0f1;
+  --dl-app-cp-blue-70: #020275;
+  --dl-app-cp-blue-90: #01203f;
+
+  --dl-app-cp-seawave-30: #7facac;
+  --dl-app-cp-seawave-70: #053a47;
+
+  --dl-app-cp-white: #ffffff;
+
+  --dl-app-cp-black-op-12: #0000001f;
+
+  --dl-app-cp-grey-50: #3d3d3f;
+
+  --dl-app-cp-dark-red: #783b3b;
+  --dl-app-cp-red: #fa0000;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  font-family: var(--dl-app-font-family);
+  font-weight: 400;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  width: 100%;
+  min-height: 100vh;
+  background-color: var(--dl-app-cp-grey-50);
+}
+
+div.body {
+  width: 100%;
+  min-height: 100vh;
+}
