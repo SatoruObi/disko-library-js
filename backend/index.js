@@ -74,6 +74,8 @@ app.get('/api/auth', async (req, res) => {
       res.status(200).json({ ok: true });
     });
   }
+
+  console.log('opa');
 });
 
 app.post('/api/login', async (req, res) => {
@@ -112,95 +114,6 @@ app.post('/api/login', async (req, res) => {
 
     res.json({ ok: true });
   });
-});
-
-app.get('/api/places', async (req, res) => {
-  try {
-    let result = new Object();
-
-    const [total_info] = await pool.query(
-      'select   t_id, counter from content_type left join ( select t_id, count(f_id) as counter from films join film_disk using (f_id) join disks using (d_id) where h_id is  not NULL group by t_id) ft using (t_id) where  t_id < 3 '
-    );
-
-    result.total = [];
-
-    total_info.forEach((element) => {
-      result.total.push({
-        t_id: element.t_id,
-        counter: element.counter,
-      });
-    });
-
-    const [grouped_info] = await pool.query(
-      'select * from all_house_info where t_id < 3'
-    );
-
-    let list = [];
-    let p_index = 0;
-    let h_index = 0;
-
-    grouped_info.forEach((element) => {
-      if (element.p_id != p_index) {
-        list.push({
-          p_id: element.p_id,
-          p_name: element.p_name,
-          houses: [
-            {
-              h_id: element.h_id,
-              h_name: element.h_name,
-              content_type: [
-                {
-                  t_id: element.t_id,
-                  amount: element.counter,
-                },
-              ],
-            },
-          ],
-        });
-
-        p_index = element.p_id;
-        h_index = element.h_id;
-      } else if (h_index != element.h_id) {
-        list.at(-1).houses.push({
-          h_id: element.h_id,
-          h_name: element.h_name,
-          content_type: [
-            {
-              t_id: element.t_id,
-              amount: element.counter,
-            },
-          ],
-        });
-
-        h_index = element.h_id;
-      } else {
-        list.at(-1).houses.at(-1).content_type.push({
-          t_id: element.t_id,
-          amount: element.counter,
-        });
-      }
-    });
-
-    result.houses = list;
-
-    const [null_info] = await pool.query(
-      'select   t_id, counter from content_type left join ( select t_id, count(f_id) as counter from films join film_disk using (f_id) join disks using (d_id) where h_id is NULL group by t_id) ft using (t_id) where  t_id < 3'
-    );
-
-    result.cloud = [];
-    null_info.forEach((element) => {
-      result.cloud.push({
-        t_id: element.t_id,
-        counter: element.counter,
-      });
-    });
-
-    res.status(200).json({ body: result });
-  } catch {
-    res
-      .status(500)
-      .json({ error: 'Internal server error' });
-  }
 });
 
 app.listen(port, () => {
