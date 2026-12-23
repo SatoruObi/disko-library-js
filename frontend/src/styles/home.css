@@ -1,3 +1,14 @@
 h1 {
   font-size: var(--dl-app-header-font-size);
+  color: var(--dl-app-cp-white);
+  padding-left: 2vw;
+  margin-bottom: 3vh;
+  margin-top: 1vh;
+}
+
+.card-container {
+  display: flex;
+  flex-wrap: wrap;
+  /* column-gap: 5vw; */
+  gap: 2vw 1vw;
 }
