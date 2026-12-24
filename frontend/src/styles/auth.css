@@ -5,7 +5,7 @@
   justify-content: space-around;
 
   width: clamp(300px, 50vw, 600px);
-  height: clamp(200px, 50vw, 300px);
+  height: clamp(200px, 50vh, 300px);
 
   background-color: var(--dl-app-cp-seawave-70);
 
@@ -46,8 +46,8 @@
 
     .error-message {
       display: block;
-      min-height: 1.2em; /* или высота строки шрифта */
       color: var(--dl-app-cp-red);
+      font-size: calc(var(--dl-aut-input-font-size) - 4pt);
     }
   }
 
@@ -56,6 +56,6 @@
     border-color: var(--dl-app-cp-dark-red);
     color: var(--dl-app-cp-white);
     font-size: var(--dl-aut-big-button-font-size);
-    padding: 0px 20px 0px 20px;
+    padding: 0px 20px;
   }
 }

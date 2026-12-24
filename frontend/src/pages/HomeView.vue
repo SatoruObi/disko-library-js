@@ -1,16 +1,7 @@
 <script>
 import { useHead } from '@unhead/vue';
-import CityCard from '@/components/CityCard.vue';
-import { Info, CardName } from '@/components/CityCard.vue';
 
 export default {
-  components: { CityCard },
-  data() {
-    return {
-      dbcardinfo: [],
-      loading: true,
-    };
-  },
   methods: {
     goToLook(id, lookinhouse = true) {
       console.log(`ищем в ${id}`);
@@ -103,46 +94,13 @@ div.body {
   background-position: center;
   background-repeat: no-repeat;
   background-attachment: fixed;
-  padding: 1vw;
 }
 </style>
 
 <template>
   <div class="body">
-    <h1>Главное меню</h1>
-    <div v-if="!isLoading" class="card-container">
-      <CityCard
-        v-for="elem in dbcardinfo"
-        :cardname="elem"
-      ></CityCard>
-      <!-- {{ dbcardinfo[0] }} -->
-      <!-- <CityCard :cardname="dbcardinfo[0]"></CityCard> -->
-      <!-- <CityCard
-        :cardname="cards"
-        :info="inf"
-        @lookup="goToLook"
-        @add="goToAdd"
-        @move="goToMove"
-      ></CityCard>
-      <CityCard
-        :cardname="totel"
-        :info="inf"
-        @lookup="
-          () => {
-            goToLook(-1, false);
-          }
-        "
-        @add="
-          () => {
-            goToAdd(-1, false);
-          }
-        "
-        @move="
-          () => {
-            goToMove(-1, false);
-          }
-        "
-      ></CityCard> -->
-    </div>
+    <h1>Главная</h1>
+    <p>Это как index.html, но это Vue‑компонент.</p>
+    <button @click="goToAuth">Перейти на About</button>
   </div>
 </template>
