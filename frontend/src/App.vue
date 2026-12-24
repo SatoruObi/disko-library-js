@@ -7,7 +7,6 @@ export default {
 
 <template>
   <div id="app">
-    <!-- Сюда Vue Router будет вставлять нужную страницу -->
     <RouterView />
   </div>
 </template>
