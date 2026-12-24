@@ -12,9 +12,6 @@ export default {
     };
   },
   methods: {
-    goToAuth() {
-      this.$router.push('/auth');
-    },
     goToLook(id, lookinhouse = true) {
       console.log(`ищем в ${id}`);
     },
@@ -27,11 +24,11 @@ export default {
   },
   computed: {
     isLoading() {
-      console.log(this.dbcardinfo);
       return this.dbcardinfo.length === 0;
     },
   },
   async beforeMount() {
+    console.log(this.$route.meta);
     try {
       const response = await fetch('/api/places');
 
@@ -41,7 +38,6 @@ export default {
         );
 
       let data = (await response.json()).body;
-      console.log(1);
 
       this.dbcardinfo.push(
         new CardName('Всего', [
