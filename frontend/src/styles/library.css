@@ -1,0 +1,67 @@
+div.fixed-height {
+  display: flex;
+  flex-direction: column;
+  height: 80vh;
+
+  & h1 {
+    background-color: var(--dl-app-cp-blue-90);
+    color: var(--dl-app-cp-white);
+    padding: 5px 10px;
+    padding-left: 20px;
+    flex-grow: 0;
+    font-size: var(--dl-app-header-font-size);
+  }
+
+  & .film-content {
+    display: flex;
+    align-items: stretch;
+    flex-direction: column;
+    row-gap: 10px;
+
+    border-radius: 10px;
+
+    width: 95%;
+
+    margin-top: 30px;
+    margin-left: 20px;
+    padding-right: 5px;
+
+    overflow-y: auto;
+    scrollbar-width: auto;
+    scrollbar-color: var(--dl-app-cp-seawave-30)
+      var(--dl-app-cp-seawave-70);
+  }
+}
+.buttons-info {
+  display: flex;
+  flex-direction: row;
+
+  justify-content: end;
+
+  margin-top: 10px;
+  margin-right: 5%;
+  column-gap: 20px;
+}
+
+.page-info {
+  align-self: stretch;
+  display: flex;
+
+  background-color: var(--dl-app-cp-blue-20);
+
+  border: 2px solid var(--dl-app-cp-blue-op-13);
+  border-radius: 20%;
+
+  padding: 0px 10px;
+}
+.pages {
+  color: var(--dl-app-cp-blue-90);
+
+  font-size: var(--dl-app-delault-font-size);
+  align-self: center;
+}
+
+.message {
+  font-size: var(--dl-app-header2-font-size);
+  color: aliceblue;
+}

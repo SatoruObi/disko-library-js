@@ -5,6 +5,7 @@ import mysql from 'mysql2/promise';
 import MySQLStoreFactory from 'express-mysql-session';
 import bcryptjs from 'bcryptjs';
 import { readFileSync } from 'fs';
+import { log } from 'console';
 
 const app = express();
 const port = 6767;
@@ -52,7 +53,6 @@ app.get('/', (req, res) => {
 });
 
 app.get('/api', (req, res) => {
-  //   res.send('И что ты здесь делаешь');
   console.log('opa');
   res.status(404).send('DDD');
 });
@@ -119,7 +119,7 @@ app.get('/api/places', async (req, res) => {
     let result = new Object();
 
     const [total_info] = await pool.query(
-      'select   t_id, counter from content_type left join ( select t_id, count(f_id) as counter from films join film_disk using (f_id) join disks using (d_id) where h_id is  not NULL group by t_id) ft using (t_id) where  t_id < 3 '
+      'select t_id, count(f_id) as counter from films where t_id < 3 group by t_id '
     );
 
     result.total = [];
@@ -200,6 +200,273 @@ app.get('/api/places', async (req, res) => {
     res
       .status(500)
       .json({ error: 'Internal server error' });
+  }
+});
+
+app.get('/api/library', async (req, res) => {
+  if (req.headers['x-request-type'] === 'find-house') {
+    const name_or_id = req.query.id;
+
+    if (name_or_id === undefined) {
+      res
+        .status(400)
+        .json({ error: 'Не указан id|name в параметрах' });
+      return;
+    }
+
+    let [result] = await pool.query(
+      'select h_name, h_short_name from houses where h_id = ?',
+      [name_or_id]
+    );
+
+    if (result.length != 0)
+      res.status(200).json({
+        name: result[0].h_name,
+        short: result[0].h_short_name,
+      });
+    else {
+      [result] = await pool.query(
+        'select h_id, h_name from houses where h_short_name = ?',
+        [name_or_id]
+      );
+
+      if (result.length != 0)
+        res.status(200).json({
+          name: result[0].h_name,
+          id: result[0].h_id,
+        });
+      else
+        res
+          .status(400)
+          .json({ error: 'Такой id или name не найден' });
+    }
+  } else if (
+    req.headers['x-request-type'] === 'total-number'
+  ) {
+    const page_const = 10;
+    if (req.headers['x-house-type'] === 'all') {
+      const [[{ total }]] = await pool.query(
+        'select count(*) as total from films where t_id < 3'
+      );
+
+      res.json({
+        total,
+        totalPages: Math.ceil(total / page_const),
+      });
+    } else if (req.headers['x-house-type'] === 'cloud') {
+      const [[{ total }]] = await pool.query(
+        'select count(*) as total from films join film_disk using (f_id) join disks using (d_id) where h_id is NULL'
+      );
+
+      res.json({
+        total,
+        totalPages: Math.ceil(total / page_const),
+      });
+    } else if (req.headers['x-house-type'] === 'house') {
+      const id = req.query.h_id;
+
+      if (id === undefined)
+        res.status(400).json({
+          error: 'Не указан id в параметрах',
+        });
+      else {
+        const [[{ total }]] = await pool.query(
+          'select sum(counter) as total from all_house_info where h_id = ? and t_id < 3',
+          [id]
+        );
+        console.log(total);
+
+        res.json({
+          total,
+          totalPages: Math.ceil(total / page_const),
+        });
+      }
+    } else {
+      res.status(400).json({
+        error:
+          'Заголовок x-house-type неверен. Должен быть all|cloud|house',
+      });
+    }
+  } else if (
+    req.headers['x-request-type'] === 'library-info'
+  ) {
+    const film_one_page = 10;
+    const page = parseInt(req.query.page, 10);
+
+    if (page === NaN)
+      res.status(400).json({
+        error: 'Неправильный формат страницы page',
+      });
+    else {
+      if (req.headers['x-house-type'] === 'all') {
+        if (page === NaN)
+          res.status(400).json({
+            error: 'Неправильный формат страницы page',
+          });
+        else {
+          const [limits] = await pool.query(
+            'select distinct f_id FROM diski.films_info where t_id < 3 order by f_id limit ? offset ?',
+            [film_one_page, film_one_page * (page - 1)]
+          );
+
+          if (limits.length === 0)
+            res.status(200).json({ result: [] });
+          else {
+            const [rows] = await pool.query(
+              'select * FROM diski.films_info where t_id < 3 and f_id >= ? and f_id <= ? order by f_id',
+              [limits[0].f_id, limits.at(-1).f_id]
+            );
+
+            let result = [];
+            let prev_f = -1,
+              prev_h;
+
+            rows.forEach((element) => {
+              if (element.f_id != prev_f) {
+                let temp = {
+                  id: element.f_id,
+                  name: element.f_name,
+                  year: element.f_year,
+                  house: [
+                    {
+                      id: element.h_id,
+                      name: element.h_name,
+                    },
+                  ],
+                  type_id: element.t_id,
+                  type_name: element.t_name,
+                  country: [element.c_name],
+                };
+
+                result.push(temp);
+                prev_f = element.f_id;
+                prev_h = element.h_id;
+              } else {
+                if (element.h_id == prev_h)
+                  result
+                    .at(-1)
+                    .country.push(element.c_name);
+                else
+                  result.at(-1).house.push({
+                    id: element.h_id,
+                    name: element.h_name,
+                  });
+              }
+            });
+
+            res.status(200).json({ result });
+          }
+        }
+      } else if (req.headers['x-house-type'] === 'cloud') {
+        const [limits] = await pool.query(
+          'select distinct f_id FROM diski.null_films_info where t_id < 3   order by f_id limit ? offset ?',
+          [film_one_page, film_one_page * (page - 1)]
+        );
+        console.log(limits);
+
+        if (limits.length === 0)
+          res.status(200).json({ result: [] });
+        else {
+          const [rows] = await pool.query(
+            'select * FROM diski.null_films_info where t_id < 3 and f_id >= ? and f_id <= ? order by f_id',
+            [limits[0].f_id, limits.at(-1).f_id]
+          );
+
+          let result = [];
+          let prev_f = -1,
+            prev_h;
+
+          rows.forEach((element) => {
+            if (element.f_id != prev_f) {
+              let temp = {
+                id: element.f_id,
+                name: element.f_name,
+                year: element.f_year,
+                house: [],
+                type_id: element.t_id,
+                type_name: element.t_name,
+                country: [element.c_name],
+              };
+
+              result.push(temp);
+              prev_f = element.f_id;
+              prev_h = element.h_id;
+            } else {
+              if (element.h_id == prev_h)
+                result.at(-1).country.push(element.c_name);
+              else
+                result.at(-1).house.push({
+                  id: element.h_id,
+                  name: element.h_name,
+                });
+            }
+          });
+          console.log(result);
+
+          res.status(200).json({ result });
+        }
+      } else if (req.headers['x-house-type'] === 'house') {
+        const h_id = req.query.h_id;
+        console.log(h_id);
+        if (!h_id) {
+          res.status(400).json({
+            error: 'В запросе нету параметра h_id',
+          });
+        }
+
+        const [limits] = await pool.query(
+          'select distinct f_id FROM diski.films_info where t_id < 3 and h_id = ? order by f_id limit ? offset ?',
+          [h_id, film_one_page, film_one_page * (page - 1)]
+        );
+
+        if (limits.length === 0)
+          res.status(200).json({ result: [] });
+        else {
+          const [rows] = await pool.query(
+            'select * FROM diski.films_info where t_id < 3 and h_id = ? and f_id >= ? and f_id <= ? order by f_id',
+            [h_id, limits[0].f_id, limits.at(-1).f_id]
+          );
+
+          let result = [];
+          let prev_f = -1,
+            prev_h;
+
+          rows.forEach((element) => {
+            if (element.f_id != prev_f) {
+              let temp = {
+                id: element.f_id,
+                name: element.f_name,
+                year: element.f_year,
+                house: [],
+                type_id: element.t_id,
+                type_name: element.t_name,
+                country: [element.c_name],
+              };
+
+              result.push(temp);
+              prev_f = element.f_id;
+              prev_h = element.h_id;
+            } else {
+              if (element.h_id == prev_h)
+                result.at(-1).country.push(element.c_name);
+              else
+                result.at(-1).house.push({
+                  id: element.h_id,
+                  name: element.h_name,
+                });
+            }
+          });
+
+          res.status(200).json({ result });
+        }
+      } else {
+      }
+    }
+  } else {
+    res.status(400).json({
+      error:
+        'Заголовок x-house-type неверен. Должен быть all|cloud|house',
+    });
   }
 });
 

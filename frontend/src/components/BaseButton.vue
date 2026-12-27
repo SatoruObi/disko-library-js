@@ -15,7 +15,7 @@ export default {
       type: String,
       default: 'common',
       validator(value, props) {
-        return ['common', 'big'].includes(value);
+        return ['common', 'medium', 'big'].includes(value);
       },
     },
     disabled: { type: Boolean, default: false },
@@ -44,15 +44,23 @@ button:active {
   border-radius: 2px;
   border-width: 2px;
 
-  font-size: clamp(15px, 1vw, 30px);
+  font-size: var(--dl-app-delault-font-size);
   padding: 2px;
 }
 
 .big {
   border-radius: 3px;
+  border-width: 3px;
+
+  font-size: var(--dl-aut-big-button-font-size);
+  padding: 6px;
+}
+
+.medium {
+  border-radius: 2px;
   border-width: 2px;
 
-  font-size: clamp(15px, 2vw, 30px);
+  font-size: var(--dl-app-medium-button-font-size);
   padding: 4px;
 }
 </style>
