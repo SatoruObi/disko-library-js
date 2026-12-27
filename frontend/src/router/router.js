@@ -1,6 +1,8 @@
 import { createRouter, createWebHistory } from 'vue-router';
-import HomeView from '../pages/HomeView.vue';
-import AuthView from '../pages/Auth.vue';
+import HomeView from '@/pages/HomeView.vue';
+import Auth from '@/pages/Auth.vue';
+import LibraryLook from '@/pages/LibraryLook.vue';
+import ErrorView from '@/pages/ErrorView.vue';
 
 export let returnTo = '/';
 
@@ -16,8 +18,20 @@ const router = createRouter({
     {
       path: '/auth',
       name: 'Authorization',
-      component: AuthView,
+      component: Auth,
       meta: {},
+    },
+    { path: '/library', redirect: '/library/all' },
+    {
+      path: '/library/:place/:page?',
+      name: 'Library',
+      component: LibraryLook,
+      meta: { requiresAuth: true },
+    },
+    {
+      path: '/error',
+      name: 'error',
+      component: ErrorView,
     },
   ],
 });
@@ -29,8 +43,9 @@ router.beforeEach(async (to) => {
       if (res.status === 401) {
         returnTo = to.fullPath;
         return '/auth';
+      } else if (!res.ok) {
+        return '/error';
       } else {
-        console.log('успех');
         return true;
       }
     } catch {
