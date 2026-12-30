@@ -15,7 +15,9 @@ export default {
       type: String,
       default: 'common',
       validator(value, props) {
-        return ['common', 'medium', 'big'].includes(value);
+        return ['common', 'medium', 'big', 'auto'].includes(
+          value
+        );
       },
     },
     disabled: { type: Boolean, default: false },

@@ -10,7 +10,7 @@
   --dl-app-header-font-size: clamp(21.5px, 3vw, 48px);
   --dl-app-header2-font-size: clamp(18px, 2.5vw, 40px);
   --dl-aut-input-font-size: clamp(15px, 2vw, 25px);
-  --dl-app-delault-font-size: clamp(15px, 3vw, 30px);
+  --dl-app-delault-font-size: clamp(20px, 3vw, 30px);
   --dl-aut-big-button-font-size: clamp(20px, 4vw, 40px);
   --dl-app-medium-button-font-size: clamp(
     17px,
@@ -32,11 +32,15 @@
 
   --dl-app-cp-seawave-30: #7facac;
   --dl-app-cp-seawave-70: #053a47;
+  --dl-app-cp-dark-green-70: #0b3219;
 
   --dl-app-cp-white: #ffffff;
 
   --dl-app-cp-blue-op-13: #0000ff9c;
+  --dl-app-cp-blue-op-0: #186e69;
   --dl-app-cp-black-op-12: #0000001f;
+  --dl-app-cp-cyan-op-86: #00e4e0dc;
+  --dl-app-cp-black-op-99: #0428136d;
 
   --dl-app-cp-grey-50: #3d3d3f;
 

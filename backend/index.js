@@ -6,6 +6,7 @@ import MySQLStoreFactory from 'express-mysql-session';
 import bcryptjs from 'bcryptjs';
 import { readFileSync } from 'fs';
 import { log } from 'console';
+import { get } from 'http';
 
 const app = express();
 const port = 6767;
@@ -274,7 +275,6 @@ app.get('/api/library', async (req, res) => {
           'select sum(counter) as total from all_house_info where h_id = ? and t_id < 3',
           [id]
         );
-        console.log(total);
 
         res.json({
           total,
@@ -362,7 +362,6 @@ app.get('/api/library', async (req, res) => {
           'select distinct f_id FROM diski.null_films_info where t_id < 3   order by f_id limit ? offset ?',
           [film_one_page, film_one_page * (page - 1)]
         );
-        console.log(limits);
 
         if (limits.length === 0)
           res.status(200).json({ result: [] });
@@ -401,13 +400,11 @@ app.get('/api/library', async (req, res) => {
                 });
             }
           });
-          console.log(result);
 
           res.status(200).json({ result });
         }
       } else if (req.headers['x-house-type'] === 'house') {
         const h_id = req.query.h_id;
-        console.log(h_id);
         if (!h_id) {
           res.status(400).json({
             error: 'В запросе нету параметра h_id',
@@ -467,6 +464,153 @@ app.get('/api/library', async (req, res) => {
       error:
         'Заголовок x-house-type неверен. Должен быть all|cloud|house',
     });
+  }
+});
+
+app.get('/api/film', async (req, res) => {
+  let result = {};
+  {
+    const [rows] = await pool.query(
+      'select t_id, t_name from content_type where t_id < 3'
+    );
+
+    if (rows.length === 0) {
+      res.status(500).json({
+        error:
+          'Ошибка в базе данных. Обратитесь к администратору',
+      });
+      return;
+    }
+
+    result.content = rows;
+  }
+  {
+    const [rows] = await pool.query(
+      'SELECT p_id, p_name, h_id, h_name from houses left join places using (p_id)'
+    );
+
+    if (rows.length === 0) {
+      res.status(500).json({
+        error:
+          'Ошибка в базе данных. Обратитесь к администратору',
+      });
+      return;
+    }
+    result.houses = [];
+    rows.forEach((element) => {
+      const index = result.houses.findIndex(
+        (h) => h.p_id === element.p_id
+      );
+      if (index == -1)
+        result.houses.push({
+          p_id: element.p_id,
+          p_name: element.p_name,
+          houses: [
+            { h_id: element.h_id, h_name: element.h_name },
+          ],
+        });
+      else {
+        result.houses[index].houses.push({
+          h_id: element.h_id,
+          h_name: element.h_name,
+        });
+      }
+    });
+  }
+  {
+    const [rows] = await pool.query(
+      'SELECT * FROM diski.countries'
+    );
+
+    if (rows.length === 0) {
+      res.status(500).json({
+        error:
+          'Ошибка в базе данных. Обратитесь к администратору',
+      });
+      return;
+    }
+
+    result.countries = rows;
+  }
+  res.status(200).json(result);
+});
+
+app.post('/api/film', async (req, res) => {
+  try {
+    if (req.headers['x-request-type'] === 'check') {
+      if (req.body.name === undefined)
+        throw 'Пустое название фильма в запросе';
+
+      const f_name = req.body.name
+        .replace(/\s+/g, '')
+        .toLowerCase();
+
+      const [rows] = await pool.query(
+        "select f_id from films where f_name_norm Like CONCAT('%', REPLACE(?, ' ', ''), '%')",
+        [f_name]
+      );
+
+      if (rows.length === 0)
+        res.status(204).json({ message: 'Нет совпадений' });
+      else
+        res
+          .status(200)
+          .json({ message: 'Данный фильм уже существует' });
+    } else if (req.headers['x-request-type'] === 'add') {
+      const body = req.body;
+      if (
+        body.films === undefined ||
+        body.disk === undefined
+      )
+        throw 'В запросе нет поля disk или films';
+
+      let [result] = await pool.query(
+        'insert into disks(d_comment,h_id) Values(?,?)',
+        [body.disk.comment, body.disk.house]
+      );
+
+      const d_id = result.insertId;
+
+      for (let film of body.films) {
+        const f_name = film.name
+          .replace(/\s+/g, '')
+          .toLowerCase();
+
+        const [rows] = await pool.query(
+          'select f_id from films where f_name_norm = ? and f_year = ? and t_id = ? ',
+          [f_name, film.year, film.t_id]
+        );
+
+        if (rows.length > 1)
+          throw `Слишком много совпадений по названию ${disk.name}`;
+        else if (rows.length === 1) {
+          const f_id = rows[0].f_id;
+
+          [result] = await pool.query(
+            'insert into film_disk (d_id, f_id) values(?,?)',
+            [d_id, f_id]
+          );
+        } else {
+          [result] = await pool.query(
+            'insert into films(f_name, f_year, t_id) values(?,?,?)',
+            [film.name, film.year, film.t_id]
+          );
+
+          const f_id = result.insertId;
+
+          for (let country of film.countries) {
+            const temp = await pool.query(
+              'insert into film_count(f_id, c_id) values(?,?)',
+              [f_id, country]
+            );
+          }
+        }
+      }
+      res.status(201).send('ok');
+    } else
+      throw 'Неправильный заголовок x-request-type (check|add)';
+  } catch (error) {
+    res.status(400).json({ error: error });
   }
 });
 
