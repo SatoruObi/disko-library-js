@@ -65,3 +65,34 @@ div.fixed-height {
   font-size: var(--dl-app-header2-font-size);
   color: aliceblue;
 }
+
+span.old-name[change] {
+  font-size: var(--dl-app-delault-font-size);
+  color: var(--dl-app-cp-white);
+  font-style: oblique;
+}
+
+div.film[change] {
+  width: 100%;
+  display: flex;
+  justify-content: stretch;
+
+  & * {
+    font-size: var(--dl-app-delault-font-size);
+  }
+  & .new-name {
+    display: flex;
+    width: 100%;
+    justify-content: center;
+    column-gap: 20px;
+    flex-wrap: wrap;
+
+    & input {
+      color: black;
+      border: 1px solid black;
+    }
+    & input:focus {
+      outline: 0;
+    }
+  }
+}

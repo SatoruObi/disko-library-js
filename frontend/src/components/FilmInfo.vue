@@ -34,7 +34,10 @@
       </div>
     </div>
 
-    <base-button variant="medium" style="flex-grow: 0"
+    <base-button
+      variant="medium"
+      style="flex-grow: 0"
+      @clicked="$emit('tochange')"
       >Изменить</base-button
     >
   </div>
@@ -88,6 +91,7 @@ export default {
       },
     },
   },
+  emits: ['tochange'],
 };
 </script>
 

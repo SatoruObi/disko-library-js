@@ -2,6 +2,7 @@
 import { useHead } from '@unhead/vue';
 import CityCard from '@/components/CityCard.vue';
 import { Info, CardName } from '@/components/CityCard.vue';
+import router from '@/router/router';
 
 export default {
   components: { CityCard },
@@ -12,13 +13,14 @@ export default {
     };
   },
   methods: {
-    goToLook(id, lookinhouse = true) {
-      console.log(`ищем в ${id}`);
+    goToLook(id) {
+      router.push(`/library/${id}`);
     },
-    goToAdd(id, addtohouse = true) {
-      console.log(`добавляем в ${id}`);
+    goToAdd(id) {
+      if (id === 'total') router.push('/newfilm');
+      else router.push(`/newfilm/${id}`);
     },
-    goToMove(id, movefromhouse = true) {
+    goToMove(id) {
       console.log(`изменяем в ${id}`);
     },
   },
@@ -27,8 +29,7 @@ export default {
       return this.dbcardinfo.length === 0;
     },
   },
-  async beforeMount() {
-    console.log(this.$route.meta);
+  async created() {
     try {
       const response = await fetch('/api/places');
 
@@ -38,11 +39,12 @@ export default {
         );
 
       let data = (await response.json()).body;
+      console.log(data);
 
       this.dbcardinfo.push(
         new CardName('Всего', [
           {
-            id: -1,
+            id: 'all',
             name: 'total',
             info: new Info(
               data.total[0].counter,
@@ -73,8 +75,8 @@ export default {
       this.dbcardinfo.push(
         new CardName('В облаке', [
           {
-            id: 0,
-            name: 'total',
+            id: 'cloud',
+            name: 'cloud',
             info: new Info(
               data.cloud[0].counter,
               data.cloud[1].counter
@@ -114,35 +116,9 @@ div.body {
       <CityCard
         v-for="elem in dbcardinfo"
         :cardname="elem"
-      ></CityCard>
-      <!-- {{ dbcardinfo[0] }} -->
-      <!-- <CityCard :cardname="dbcardinfo[0]"></CityCard> -->
-      <!-- <CityCard
-        :cardname="cards"
-        :info="inf"
         @lookup="goToLook"
         @add="goToAdd"
-        @move="goToMove"
       ></CityCard>
-      <CityCard
-        :cardname="totel"
-        :info="inf"
-        @lookup="
-          () => {
-            goToLook(-1, false);
-          }
-        "
-        @add="
-          () => {
-            goToAdd(-1, false);
-          }
-        "
-        @move="
-          () => {
-            goToMove(-1, false);
-          }
-        "
-      ></CityCard> -->
     </div>
   </div>
 </template>

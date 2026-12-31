@@ -33,7 +33,6 @@ const sessionStore = new MySQLStore(
 app.use(express.json());
 app.use(cookieParser());
 
-// app.set('trust proxy', 1);
 app.use(
   session({
     secret: 'IloveJujutsuKaisen_304kslfj_TRVP',
@@ -185,7 +184,7 @@ app.get('/api/places', async (req, res) => {
     result.houses = list;
 
     const [null_info] = await pool.query(
-      'select   t_id, counter from content_type left join ( select t_id, count(f_id) as counter from films join film_disk using (f_id) join disks using (d_id) where h_id is NULL group by t_id) ft using (t_id) where  t_id < 3'
+      'select   t_id, counter from content_type left join ( select t_id, count(f_id) as counter from films join film_disk using (f_id) join disks using (d_id) where h_id = 0 group by t_id) ft using (t_id) where  t_id < 3'
     );
 
     result.cloud = [];
@@ -256,7 +255,7 @@ app.get('/api/library', async (req, res) => {
       });
     } else if (req.headers['x-house-type'] === 'cloud') {
       const [[{ total }]] = await pool.query(
-        'select count(*) as total from films join film_disk using (f_id) join disks using (d_id) where h_id is NULL'
+        'select count(*) as total from films join film_disk using (f_id) join disks using (d_id) where h_id = 0'
       );
 
       res.json({
@@ -359,7 +358,7 @@ app.get('/api/library', async (req, res) => {
         }
       } else if (req.headers['x-house-type'] === 'cloud') {
         const [limits] = await pool.query(
-          'select distinct f_id FROM diski.null_films_info where t_id < 3   order by f_id limit ? offset ?',
+          'select distinct f_id FROM diski.films_info where t_id < 3 and h_id = 0   order by f_id limit ? offset ?',
           [film_one_page, film_one_page * (page - 1)]
         );
 
@@ -367,7 +366,7 @@ app.get('/api/library', async (req, res) => {
           res.status(200).json({ result: [] });
         else {
           const [rows] = await pool.query(
-            'select * FROM diski.null_films_info where t_id < 3 and f_id >= ? and f_id <= ? order by f_id',
+            'select * FROM diski.films_info where t_id < 3 and f_id >= ? and f_id <= ? order by f_id',
             [limits[0].f_id, limits.at(-1).f_id]
           );
 
@@ -464,6 +463,21 @@ app.get('/api/library', async (req, res) => {
       error:
         'Заголовок x-house-type неверен. Должен быть all|cloud|house',
     });
+  }
+});
+
+app.patch('/api/library', async (req, res) => {
+  try {
+    const f_id = req.query.id;
+
+    const body = req.body;
+    await pool.query(
+      'update films set f_name = ? where f_id = ?',
+      [body.name, f_id]
+    );
+    res.send('ok');
+  } catch (error) {
+    res.status(500).send(error.message);
   }
 });
 

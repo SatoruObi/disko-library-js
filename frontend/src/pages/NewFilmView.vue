@@ -161,9 +161,7 @@
       <base-button @clicked="sendInfo(true)"
         >Отправить</base-button
       >
-      <base-button @clicked="saveInfo"
-        >Сохранить и выйти</base-button
-      >
+      <base-button @clicked="saveInfo">Назад</base-button>
     </div>
     <ExistFilmModWind
       maintext="Такой фильм уже существует. Хотите добавить?"
@@ -184,8 +182,8 @@
 import DropDown from '@/components/DropDown.vue';
 import BaseButton from '@/components/BaseButton.vue';
 import ExistFilmModWind from '@/components/ExistFilmModWind.vue';
-import { onBeforeRouteUpdate } from 'vue-router';
-import { ref, toHandlers } from 'vue';
+import router from '@/router/router';
+
 export default {
   components: {
     DropDown,
@@ -228,6 +226,26 @@ export default {
           houses: element.houses,
         };
       });
+      if (this.$route.params.place === '') return;
+
+      if (this.$route.params.place === 'cloud') {
+        this.house_id = 0;
+        this.place_id = 0;
+      } else {
+        let end = false;
+        for (const [key, val] of Object.entries(
+          this.places_list
+        )) {
+          if (end) break;
+          for (const house of val.houses)
+            if (house.h_id == this.$route.params.place) {
+              this.place_id = key;
+              this.house_id = house.h_id;
+              end = true;
+              break;
+            }
+        }
+      }
     } catch {
       this.$router.push('/error');
     }
@@ -404,7 +422,9 @@ export default {
       });
       this.reset();
     },
-    saveInfo() {},
+    saveInfo() {
+      router.push('/');
+    },
   },
   computed: {
     isNarrow() {

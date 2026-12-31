@@ -8,10 +8,18 @@
           v-for="film in info"
           :info="film.data"
           :id="film.id"
+          @tochange="
+            changeid = film.id;
+            old_name = film.data.name;
+            show_modal1 = true;
+          "
         ></film-info>
       </div>
     </div>
     <div v-if="total != null" class="buttons-info">
+      <base-button @clicked="$router.push('/')">
+        Назад</base-button
+      >
       <div v-if="max_page" class="page-info">
         <span class="pages"
           >Страница {{ cur_page }} из {{ max_page }}</span
@@ -44,6 +52,25 @@
       <span class="message">Тут пока ничего нет</span>
     </div>
   </div>
+  <default-modal
+    :show="show_modal1"
+    @ok="
+      changeInfo();
+      show_modal1 = false;
+    "
+    @no="
+      old_name = new_name = '';
+      show_modal1 = false;
+    "
+    ><span change>Изменить фильм</span>
+    <span class="old-name" change> {{ old_name }}</span>
+    <div class="film" change>
+      <div class="new-name">
+        <span>Новое название</span>
+        <input type="text" v-model="new_name" />
+      </div>
+    </div>
+  </default-modal>
 </template>
 
 <script>
@@ -51,13 +78,13 @@ import FilmInfo, {
   ContentInfo,
 } from '@/components/FilmInfo.vue';
 import BaseButton from '@/components/BaseButton.vue';
-import { routeLocationKey } from 'vue-router';
-import { resolvePackedMetaObjectValue } from '@unhead/vue/utils';
+import DefaultModal from '@/components/DefaultModal.vue';
 
 export default {
   components: {
     FilmInfo,
     BaseButton,
+    DefaultModal,
   },
   data() {
     return {
@@ -69,6 +96,11 @@ export default {
       max_page: 0,
       cur_page: 0,
       total: 0,
+
+      show_modal1: false,
+      new_name: '',
+      old_name: '',
+      changeid: undefined,
     };
   },
   async created() {
@@ -156,13 +188,16 @@ export default {
     this.$router.replace(
       `/library/${place}/${this.cur_page}`
     );
-
+    this.$route.params.place = place;
     if (this.max_page > 0) this.find_info();
   },
 
   mounted() {},
   methods: {
     async find_info() {
+      this.$router.replace(
+        `/library/${this.$route.params.place}/${this.cur_page}`
+      );
       this.info = [];
 
       if (['all', 'cloud'].includes(this.house_id)) {
@@ -231,11 +266,24 @@ export default {
         });
       }
     },
+    async changeInfo() {
+      const response = await fetch(
+        `/api/library/?id=${this.changeid}`,
+        {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+
+          body: JSON.stringify({ name: this.new_name }),
+        }
+      );
+
+      this.find_info();
+    },
   },
 };
 </script>
 
-<style src="@/styles/library.css"></style>
+<style scoped src="@/styles/library.css"></style>
 
 <style scoped>
 div.body {
