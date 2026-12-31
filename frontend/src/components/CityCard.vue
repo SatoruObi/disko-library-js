@@ -93,17 +93,7 @@ export default {
       required: true,
     },
   },
-  emits: {
-    lookup: (id) => {
-      return Number.isInteger(id) || id === undefined;
-    },
-    add: (id) => {
-      return Number.isInteger(id) || id === undefined;
-    },
-    move: (id) => {
-      return Number.isInteger(id) || id === undefined;
-    },
-  },
+  emits: ['lookup', 'add', 'move'],
   data() {
     return {
       houseid: 0,

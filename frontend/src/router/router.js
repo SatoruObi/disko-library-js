@@ -30,7 +30,7 @@ const router = createRouter({
       meta: { requiresAuth: true },
     },
     {
-      path: '/newfilm',
+      path: '/newfilm/:place?',
       name: 'FilmCreation',
       component: NewFilmView,
       meta: { requiresAuth: true },
