@@ -276,7 +276,7 @@ export default {
           body: JSON.stringify({ name: this.new_name }),
         }
       );
-
+      this.new_name = '';
       this.find_info();
     },
   },

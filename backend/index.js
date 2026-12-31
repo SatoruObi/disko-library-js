@@ -366,7 +366,7 @@ app.get('/api/library', async (req, res) => {
           res.status(200).json({ result: [] });
         else {
           const [rows] = await pool.query(
-            'select * FROM diski.films_info where t_id < 3 and f_id >= ? and f_id <= ? order by f_id',
+            'select * FROM diski.films_info where t_id < 3 and f_id >= ? and f_id <= ? and h_id = 0 order by f_id',
             [limits[0].f_id, limits.at(-1).f_id]
           );
 
@@ -601,7 +601,7 @@ app.post('/api/film', async (req, res) => {
           const f_id = rows[0].f_id;
 
           [result] = await pool.query(
-            'insert into film_disk (d_id, f_id) values(?,?)',
+            'insert into film_disk(d_id, f_id) values(?,?)',
             [d_id, f_id]
           );
         } else {
@@ -611,6 +611,11 @@ app.post('/api/film', async (req, res) => {
           );
 
           const f_id = result.insertId;
+
+          [result] = await pool.query(
+            'insert into film_disk(d_id, f_id) values(?,?)',
+            [d_id, f_id]
+          );
 
           for (let country of film.countries) {
             const temp = await pool.query(
@@ -624,6 +629,8 @@ app.post('/api/film', async (req, res) => {
     } else
       throw 'Неправильный заголовок x-request-type (check|add)';
   } catch (error) {
+    console.log(error);
+
     res.status(400).json({ error: error });
   }
 });
